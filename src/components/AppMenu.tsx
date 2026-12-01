@@ -1,6 +1,7 @@
 import React from 'react';
-import { IonContent, IonIcon, IonMenu, IonMenuToggle } from '@ionic/react';
+import { IonContent, IonIcon, IonMenu, IonMenuToggle, useIonRouter } from '@ionic/react';
 import {
+  appsOutline,
   chevronForwardOutline,
   closeOutline,
   flameOutline,
@@ -13,9 +14,10 @@ import {
   restaurantOutline,
   statsChartOutline
 } from 'ionicons/icons';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useLocation } from 'react-router-dom';
+import { pode, useApp } from '../context/AppContext';
 import { iniciais, moeda } from '../utils/format';
+import { SeletorTema } from './SeletorTema';
 
 const ITENS = [
   { rota: '/mesas', rotulo: 'Mesas', icone: gridOutline },
@@ -24,6 +26,7 @@ const ITENS = [
   { rota: '/cozinha', rotulo: 'Cozinha', icone: flameOutline },
   { rota: '/salao', rotulo: 'Salão', icone: restaurantOutline },
   { rota: '/produtos', rotulo: 'Produtos', icone: pricetagsOutline },
+  { rota: '/mesas-cadastro', rotulo: 'Cadastro de Mesas', icone: appsOutline },
   { rota: '/usuarios', rotulo: 'Usuários', icone: peopleOutline },
   { rota: '/relatorios', rotulo: 'Relatórios', icone: statsChartOutline }
 ];
@@ -44,7 +47,9 @@ const cargoCurto: Record<string, string> = {
 
 const AppMenu: React.FC = () => {
   const { sessao, resumoDoTurno, sair } = useApp();
-  const navigate = useNavigate();
+  // As telas do menu são "raízes": trocar de tela não empilha a anterior
+  // (sem animação de avançar e sem acumular telas abertas na memória).
+  const ionRouter = useIonRouter();
   const { pathname } = useLocation();
 
   if (!sessao) return null;
@@ -53,7 +58,7 @@ const AppMenu: React.FC = () => {
 
   const encerrarSessao = () => {
     sair();
-    navigate('/login', { replace: true });
+    ionRouter.navigateRoot('/login');
   };
 
   return (
@@ -83,14 +88,16 @@ const AppMenu: React.FC = () => {
           </div>
 
           <nav className="dl-menu__nav">
-            {ITENS.map((item) => {
-              const ativo = pathname.startsWith(item.rota);
+            {ITENS.filter((item) => pode(sessao.perfil, item.rota)).map((item) => {
+              const ativo = pathname === item.rota || pathname.startsWith(`${item.rota}/`);
               return (
                 <IonMenuToggle key={item.rota} autoHide={false}>
                   <button
                     type="button"
                     className={`dl-menu__item ${ativo ? 'dl-menu__item--ativo' : ''}`}
-                    onClick={() => navigate(item.rota)}
+                    onClick={() => {
+                      if (!ativo) ionRouter.navigateRoot(item.rota);
+                    }}
                   >
                     <IonIcon icon={item.icone} />
                     {item.rotulo}
@@ -120,6 +127,8 @@ const AppMenu: React.FC = () => {
               </div>
             </div>
           </div>
+
+          <SeletorTema />
 
           <IonMenuToggle autoHide={false}>
             <button className="dl-menu__sair" type="button" onClick={encerrarSessao}>

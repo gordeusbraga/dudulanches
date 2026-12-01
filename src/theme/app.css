@@ -1553,6 +1553,149 @@ ion-menu::part(container) {
   cursor: pointer;
 }
 
+/* ---------- Câmera (foto do produto) -------------------------------------- */
+
+.dl-camera-modal {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --background: #000;
+}
+
+.dl-camera {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+.dl-camera__topo,
+.dl-camera__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.dl-camera__rodape {
+  padding: 18px 24px 22px;
+  min-height: 112px;
+}
+
+.dl-camera__titulo {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dl-camera__icone {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.dl-camera__icone--vazio {
+  background: transparent;
+  cursor: default;
+}
+
+.dl-camera__visor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.dl-camera__video,
+.dl-camera__foto {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dl-camera__video--espelho {
+  transform: scaleX(-1);
+}
+
+.dl-camera__aviso {
+  position: absolute;
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.dl-camera__erro {
+  max-width: 300px;
+  padding: 0 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.dl-camera__erro > ion-icon {
+  font-size: 44px;
+  color: var(--dl-accent);
+}
+
+.dl-camera__erro p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.dl-camera__erro .dl-btn {
+  flex: none;
+  padding: 11px 18px;
+}
+
+.dl-camera__flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.dl-camera__disparo {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  background: var(--dl-accent);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.4) inset;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.dl-camera__disparo:active {
+  transform: scale(0.92);
+}
+
+.dl-camera__disparo:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* Avatar com botão de câmera (edição de usuário) */
 .dl-avatar-edit {
   position: relative;
@@ -1655,4 +1798,85 @@ ion-menu::part(container) {
 
 .dl-menu__nav ion-menu-toggle {
   display: block;
+}
+
+/* ---------- Seletor de tema (menu) --------------------------------------- */
+
+.dl-tema {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--dl-radius-sm);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dl-tema__label {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.dl-tema__opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.dl-tema__opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dl-tema__opcao ion-icon {
+  font-size: 18px;
+}
+
+.dl-tema__opcao--ativa {
+  background: #fff;
+  color: #4E0F99;
+}
+
+/* Botão de tema na tela de login */
+.dl-login__topo {
+  position: relative;
+}
+
+.dl-login__tema {
+  position: absolute;
+  top: calc(14px + var(--ion-safe-area-top, 0px));
+  right: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+/* Login com Firebase */
+.dl-field__erro {
+  margin: 6px 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dl-red);
+}
+
+.dl-input__olho {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--dl-text-3);
+  font-size: 20px;
+  cursor: pointer;
 }

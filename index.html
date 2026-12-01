@@ -1,37 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <title>Dudu Lanches</title>
-    
+    <meta name="description" content="Dudu Lanches — controle de mesas, comandas e pedidos. O point do açaí." />
+
     <base href="/" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="viewport"
       content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <meta name="format-detection" content="telephone=no" />
     <meta name="msapplication-tap-highlight" content="no" />
-    
-    <link rel="manifest" href="/manifest.json" />
-    
-    <link rel="shortcut icon" type="image/svg+xml" href="/logo.svg" />
-    
+    <meta name="theme-color" content="#6114BE" />
+
+    <!-- Tema claro/escuro: aplica antes de pintar a tela para não "piscar" -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('dudulanches:tema') || 'sistema';
+          var escuro = t === 'escuro' || (t === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
+          if (escuro) document.documentElement.classList.add('ion-palette-dark');
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Fonte Poppins: carregada pelo app depois da primeira pintura (src/main.tsx) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Ícones -->
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
     <!-- add to homescreen for ios -->
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Dudu Lanches" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Splash screen do iOS (o Android gera a dele a partir do manifest) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1640x2360.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+
+    <!-- Tela splash do app (some quando o React termina de carregar) -->
+    <style>
+      #dl-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: linear-gradient(180deg, #6114be 0%, #2e0a5c 100%);
+        color: #fff;
+        font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        transition: opacity 0.45s ease, visibility 0.45s ease;
+      }
+      #dl-splash.dl-splash--saindo {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #dl-splash img {
+        width: 148px;
+        height: 148px;
+        border-radius: 32px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        animation: dl-splash-pop 1.2s ease-in-out infinite;
+      }
+      #dl-splash .dl-splash__marca {
+        margin: 8px 0 0;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        animation: dl-splash-sobe 0.6s 0.15s ease both;
+      }
+      #dl-splash .dl-splash__slogan {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        color: #ffc93d;
+        animation: dl-splash-sobe 0.6s 0.25s ease both;
+      }
+      #dl-splash .dl-splash__barra {
+        width: 120px;
+        height: 4px;
+        margin-top: 22px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.2);
+        overflow: hidden;
+      }
+      #dl-splash .dl-splash__barra::after {
+        content: '';
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: 4px;
+        background: #f5b301;
+        animation: dl-splash-carrega 1s ease-in-out infinite;
+      }
+      @keyframes dl-splash-pop {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.08); }
+        100% { transform: scale(1); }
+      }
+      @keyframes dl-splash-sobe {
+        from { transform: translateY(8px); }
+        to { transform: translateY(0); }
+      }
+      @keyframes dl-splash-carrega {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(250%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #dl-splash * { animation: none !important; }
+      }
+    </style>
   </head>
   <body>
+    <div id="dl-splash" role="status" aria-label="Carregando Dudu Lanches">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhBMkJFOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzNEMEM3QSIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJhY2FpIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNkExREI4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMkUwQTVDIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImNvcG8iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFNEQzRkIiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ib3VybyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRDY1QyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y1QjMwMSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSJ1cmwoI2JnKSIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI2MiIgcj0iMTc4IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIuMDciLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgzOCAzMzAgMTcwKSI+PHJlY3QgeD0iMzE4IiB5PSI2NiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjE1MCIgcng9IjEyIiBmaWxsPSJ1cmwoI291cm8pIi8+PC9nPjxwYXRoIGQ9Ik0xNTIgMjYyIEMxNTIgMTc2IDM2MCAxNzYgMzYwIDI2MiBaIiBmaWxsPSJ1cmwoI2FjYWkpIi8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMjIyIiByPSIxNyIgZmlsbD0iI0ZGRjFDMiIvPjxjaXJjbGUgY3g9IjIxNCIgY3k9IjIyMiIgcj0iNiIgZmlsbD0iI0YyRDI3QSIvPjxjaXJjbGUgY3g9IjI2MiIgY3k9IjIwNiIgcj0iMTciIGZpbGw9IiNGRkYxQzIiLz48Y2lyY2xlIGN4PSIyNjIiIGN5PSIyMDYiIHI9IjYiIGZpbGw9IiNGMkQyN0EiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIyMzQiIHI9IjciIGZpbGw9IiNGNUIzMDEiLz48Y2lyY2xlIGN4PSIyNDAiIGN5PSIyNDYiIHI9IjYiIGZpbGw9IiNGNUIzMDEiLz48Y2lyY2xlIGN4PSIxODgiIGN5PSIyNDgiIHI9IjUiIGZpbGw9IiNGNUIzMDEiLz48Y2lyY2xlIGN4PSIzMTgiIGN5PSIyMTQiIHI9IjUiIGZpbGw9IiNGRkM5M0QiLz48cGF0aCBkPSJNMjg2IDE4NiBjMTQgLTEwIDMyIC0yIDMwIDE0IGMtMiAxNCAtMTggMjIgLTI4IDIyIGMtOCAtNiAtMTQgLTI2IC0yIC0zNiB6IiBmaWxsPSIjRTU0ODREIi8+PHBhdGggZD0iTTI5MiAxODQgbDYgLTEwIGw2IDEwIHoiIGZpbGw9IiMyQkI2NzMiLz48cmVjdCB4PSIxMzYiIHk9IjI1MiIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMCIgcng9IjE1IiBmaWxsPSJ1cmwoI291cm8pIi8+PHBhdGggZD0iTTE1MiAyODIgSDM2MCBMMzM4IDM5OCBhMjIgMjIgMCAwIDEgLTIyIDE4IEgxOTYgYTIyIDIyIDAgMCAxIC0yMiAtMTggWiIgZmlsbD0idXJsKCNjb3BvKSIvPjxwYXRoIGQ9Ik0xNjggMzEyIEgzNDQgTDMzOSAzMzggSDE3MyBaIiBmaWxsPSIjOTc0N0ZGIiBvcGFjaXR5PSIuMjgiLz48cGF0aCBkPSJNMjA2IDM1MCBoMjAgYTI0IDI0IDAgMCAxIDAgNDggaC0yMCB6IG0xNCAxMiB2MjQgaDYgYTEyIDEyIDAgMCAwIDAgLTI0IHoiIGZpbGw9IiM0RTBGOTkiLz48cGF0aCBkPSJNMjYyIDM1MCBoMTQgdjM2IGgyNiB2MTIgaC00MCB6IiBmaWxsPSIjNEUwRjk5Ii8+PC9zdmc+" alt="" width="148" height="148" />
+      <p class="dl-splash__marca">Dudu Lanches</p>
+      <p class="dl-splash__slogan">O POINT DO AÇAÍ</p>
+      <div class="dl-splash__barra"></div>
+    </div>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <noscript>Ative o JavaScript para usar o Dudu Lanches.</noscript>
+    <script type="module" src="/src/boot.ts"></script>
   </body>
 </html>

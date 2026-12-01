@@ -1,17 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { IonContent, IonIcon, IonPage } from '@ionic/react';
 import { readerOutline, statsChartOutline } from 'ionicons/icons';
-import { useNavigate } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
 import { StatusComandaBadge } from '../components/Badges';
 import { useApp } from '../context/AppContext';
 import { dataCurta, hora, mesmoDia, moeda, nomeMesa, numeroComanda } from '../utils/format';
+import { useNavegacao } from '../hooks/useNavegacao';
 
 type Filtro = 'todas' | 'aberta' | 'encerrada';
 
 const Historico: React.FC = () => {
-  const { dados, mesa, totalComanda } = useApp();
-  const navigate = useNavigate();
+  const { dados, mesa, totalComanda, sessao } = useApp();
+  const { irPara } = useNavegacao();
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [busca, setBusca] = useState('');
 
@@ -53,17 +53,19 @@ const Historico: React.FC = () => {
     <IonPage>
       <BrandHeader
         titulo="Histórico"
-        subtitulo="Últimos 30 dias"
+        subtitulo="Últimos 60 dias"
         busca={{ valor: busca, aoMudar: setBusca, placeholder: 'Buscar comanda ou mesa' }}
         acao={
-          <button
-            className="dl-icon-btn"
-            type="button"
-            aria-label="Relatórios"
-            onClick={() => navigate('/relatorios')}
-          >
-            <IonIcon icon={statsChartOutline} />
-          </button>
+          sessao?.perfil === 'admin' ? (
+            <button
+              className="dl-icon-btn"
+              type="button"
+              aria-label="Relatórios"
+              onClick={() => irPara('/relatorios')}
+            >
+              <IonIcon icon={statsChartOutline} />
+            </button>
+          ) : undefined
         }
       />
 
@@ -105,7 +107,7 @@ const Historico: React.FC = () => {
                   key={c.id}
                   type="button"
                   className="dl-row"
-                  onClick={() => navigate(`/comandas/${c.id}`)}
+                  onClick={() => irPara(`/comandas/${c.id}`)}
                 >
                   <span className="dl-row__icone">
                     <IonIcon icon={readerOutline} />

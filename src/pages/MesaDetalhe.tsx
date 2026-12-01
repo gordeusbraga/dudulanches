@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   IonContent,
   IonFooter,
@@ -17,16 +17,17 @@ import {
   settingsOutline,
   gitMergeOutline
 } from 'ionicons/icons';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import ItemLinha from '../components/ItemLinha';
 import { StatusComandaBadge } from '../components/Badges';
 import { useApp } from '../context/AppContext';
 import { hora, mesmoDia, moeda, nomeMesa, numeroComanda } from '../utils/format';
+import { useNavegacao } from '../hooks/useNavegacao';
 
 const MesaDetalhe: React.FC = () => {
   const { mesaId = '' } = useParams();
-  const navigate = useNavigate();
+  const { irPara } = useNavegacao();
   const {
     mesa,
     comandasDaMesa,
@@ -38,6 +39,8 @@ const MesaDetalhe: React.FC = () => {
     encerrarMesa,
     sessao
   } = useApp();
+  const ehAdmin = sessao?.perfil === 'admin';
+  const [abrindo, setAbrindo] = useState(false);
   const [confirmar] = useIonAlert();
   const [abrirAcoes] = useIonActionSheet();
   const [mostrarToast] = useIonToast();
@@ -62,9 +65,12 @@ const MesaDetalhe: React.FC = () => {
     .filter((c) => mesmoDia(c.abertaEm))
     .reduce((s, c) => s + totalComanda(c.id), 0);
 
-  const novaComanda = () => {
-    const c = abrirComanda(m.id);
-    navigate(`/comandas/${c.id}`);
+  const novaComanda = async () => {
+    if (abrindo) return;
+    setAbrindo(true);
+    const c = await abrirComanda(m.id);
+    setAbrindo(false);
+    if (c) irPara(`/comandas/${c.id}`);
   };
 
   const confirmarEncerramento = () =>
@@ -84,7 +90,7 @@ const MesaDetalhe: React.FC = () => {
               position: 'top',
               color: 'success'
             });
-            navigate('/mesas');
+            irPara('/mesas');
           }
         }
       ]
@@ -94,8 +100,13 @@ const MesaDetalhe: React.FC = () => {
     abrirAcoes({
       header: nomeMesa(m.numero),
       buttons: [
-        { text: 'Ver histórico da mesa', handler: () => navigate('/historico') },
-        { text: 'Ver cardápio', handler: () => navigate('/produtos') },
+        { text: 'Ver histórico da mesa', handler: () => irPara('/historico') },
+        ...(ehAdmin
+          ? [
+              { text: 'Ver cardápio', handler: () => irPara('/produtos') },
+              { text: 'Editar mesas', handler: () => irPara('/mesas-cadastro') }
+            ]
+          : []),
         ...(ocupada
           ? [
               {
@@ -139,7 +150,7 @@ const MesaDetalhe: React.FC = () => {
                 <div
                   key={comanda.id}
                   className="dl-comanda-card"
-                  onClick={() => navigate(`/comandas/${comanda.id}`)}
+                  onClick={() => irPara(`/comandas/${comanda.id}`)}
                 >
                   <div className="dl-comanda-card__head">
                     <span className="dl-tag">Comanda {numeroComanda(comanda.numero)}</span>
@@ -173,7 +184,12 @@ const MesaDetalhe: React.FC = () => {
               <strong>{moeda(totalMesa(m.id))}</strong>
             </div>
             <div className="dl-footer__acoes">
-              <button className="dl-btn dl-btn--primario" type="button" onClick={novaComanda}>
+              <button
+                className="dl-btn dl-btn--primario"
+                type="button"
+                disabled={abrindo}
+                onClick={novaComanda}
+              >
                 <IonIcon icon={addOutline} />
                 Nova Comanda
               </button>
@@ -264,28 +280,35 @@ const MesaDetalhe: React.FC = () => {
             <button
               className="dl-acao-rapida"
               type="button"
-              onClick={() => navigate('/historico')}
+              onClick={() => irPara('/historico')}
             >
               <IonIcon icon={listOutline} />
               Ver histórico
             </button>
-            <button
-              className="dl-acao-rapida"
-              type="button"
-              onClick={() => navigate('/produtos')}
-            >
-              <IonIcon icon={readerOutline} />
-              Cardápio
-            </button>
+            {ehAdmin && (
+              <button
+                className="dl-acao-rapida"
+                type="button"
+                onClick={() => irPara('/produtos')}
+              >
+                <IonIcon icon={readerOutline} />
+                Cardápio
+              </button>
+            )}
           </div>
         </div>
       </IonContent>
 
       <IonFooter className="ion-no-border">
         <div className="dl-footer">
-          <button className="dl-btn dl-btn--acento dl-btn--bloco" type="button" onClick={novaComanda}>
+          <button
+            className="dl-btn dl-btn--acento dl-btn--bloco"
+            type="button"
+            disabled={abrindo}
+            onClick={novaComanda}
+          >
             <IonIcon icon={addOutline} />
-            Abrir Comanda
+            {abrindo ? 'Abrindo...' : 'Abrir Comanda'}
           </button>
         </div>
       </IonFooter>

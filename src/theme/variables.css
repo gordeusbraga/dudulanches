@@ -77,3 +77,100 @@
   --ion-font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
 }
+
+/* ==========================================================================
+   Tema escuro
+   Ativado pela classe .ion-palette-dark no <html> (ver services/tema.ts).
+   ========================================================================== */
+
+:root.ion-palette-dark {
+  color-scheme: dark;
+
+  /* Roxos: tons claros viram "tints" escuros; o 600 clareia para ser legível como texto */
+  --dl-brand-900: #1B0838;
+  --dl-brand-800: #2A0D52;
+  --dl-brand-700: #5A1DAE;
+  --dl-brand-600: #A46BFF;
+  --dl-brand-500: #B386FF;
+  --dl-brand-400: #C3A0FF;
+  --dl-brand-200: #4A2C80;
+  --dl-brand-100: #2E1A52;
+  --dl-brand-50: #241640;
+
+  --dl-accent-ink: #3A2700;
+
+  --dl-bg: #110A1C;
+  --dl-surface: #1C1330;
+  --dl-line: #2E2446;
+  --dl-text: #F1ECFA;
+  --dl-text-2: #B9B2CF;
+  --dl-text-3: #7F7899;
+
+  --dl-green: #4ADE80;
+  --dl-green-bg: #10301F;
+  --dl-orange: #FB923C;
+  --dl-orange-bg: #3A1F0D;
+  --dl-amber: #FBBF24;
+  --dl-amber-bg: #352A0A;
+  --dl-red: #F87171;
+  --dl-red-bg: #3A1414;
+
+  --dl-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --dl-shadow-lg: 0 -6px 20px rgba(0, 0, 0, 0.4);
+
+  --ion-color-primary: #a46bff;
+  --ion-color-primary-rgb: 164, 107, 255;
+  --ion-color-primary-contrast: #12071f;
+  --ion-color-primary-contrast-rgb: 18, 7, 31;
+  --ion-color-primary-shade: #905ee0;
+  --ion-color-primary-tint: #ad7aff;
+
+  --ion-background-color: #110a1c;
+  --ion-background-color-rgb: 17, 10, 28;
+  --ion-text-color: #f1ecfa;
+  --ion-text-color-rgb: 241, 236, 250;
+  --ion-item-background: #1c1330;
+  --ion-card-background: #1c1330;
+  --ion-toolbar-background: #1c1330;
+  --ion-border-color: #2e2446;
+}
+
+/* Fundos roxos com texto branco: mantêm o roxo escuro da marca */
+.ion-palette-dark .dl-brand-header,
+.ion-palette-dark .dl-recibo-topo,
+.ion-palette-dark .dl-login__topo {
+  background: linear-gradient(160deg, #4E0F99 0%, #1B0838 100%);
+}
+.ion-palette-dark .dl-menu {
+  --background: linear-gradient(170deg, #3D0C7A 0%, #12061F 100%);
+}
+.ion-palette-dark .dl-chip--active,
+.ion-palette-dark .dl-tabs__item--active {
+  background: #6114BE;
+  border-color: #6114BE;
+}
+.ion-palette-dark .dl-btn--primario {
+  background: #7B22D9;
+}
+
+/* Cores fixas claras do app.css */
+.ion-palette-dark .dl-badge--cinza {
+  background: #2A2240;
+}
+.ion-palette-dark .dl-item__qtd--amarela {
+  background: #3A2C08;
+  color: #FFC93D;
+}
+.ion-palette-dark .dl-kpi {
+  background: linear-gradient(135deg, #3A2C08, #2A1F05);
+}
+.ion-palette-dark .dl-kpi * {
+  color: #FFD978;
+}
+.ion-palette-dark .dl-livre-card {
+  background: linear-gradient(160deg, #0F2A1C, #14201A);
+  border-color: #1E4630;
+}
+.ion-palette-dark .dl-livre-card__icone {
+  background: #17402A;
+}

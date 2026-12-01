@@ -15,15 +15,16 @@ import {
   gridOutline,
   listOutline
 } from 'ionicons/icons';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import ItemLinha from '../components/ItemLinha';
 import { useApp } from '../context/AppContext';
 import { dataHora, hora, moeda, nomeMesa, numeroComanda } from '../utils/format';
+import { useNavegacao } from '../hooks/useNavegacao';
 
 const ComandaDetalhe: React.FC = () => {
   const { comandaId = '' } = useParams();
-  const navigate = useNavigate();
+  const { irPara } = useNavegacao();
   const {
     comanda,
     mesa,
@@ -70,7 +71,7 @@ const ComandaDetalhe: React.FC = () => {
                 className="dl-icon-btn dl-icon-btn--light"
                 type="button"
                 aria-label="Ver a mesa"
-                onClick={() => navigate(`/mesas/${c.mesaId}`)}
+                onClick={() => irPara(`/mesas/${c.mesaId}`)}
               >
                 <IonIcon icon={gridOutline} />
               </button>
@@ -78,7 +79,7 @@ const ComandaDetalhe: React.FC = () => {
                 className="dl-icon-btn dl-icon-btn--light"
                 type="button"
                 aria-label="Ir para o histórico"
-                onClick={() => navigate('/historico')}
+                onClick={() => irPara('/historico')}
               >
                 <IonIcon icon={listOutline} />
               </button>
@@ -197,9 +198,9 @@ const ComandaDetalhe: React.FC = () => {
                   buttons: [
                     {
                       text: 'Adicionar pedido',
-                      handler: () => navigate(`/comandas/${c.id}/novo-pedido`)
+                      handler: () => irPara(`/comandas/${c.id}/novo-pedido`)
                     },
-                    { text: 'Ver a mesa', handler: () => navigate(`/mesas/${c.mesaId}`) },
+                    { text: 'Ver a mesa', handler: () => irPara(`/mesas/${c.mesaId}`) },
                     {
                       text: 'Encerrar comanda',
                       role: 'destructive',
@@ -286,7 +287,7 @@ const ComandaDetalhe: React.FC = () => {
             <button
               className="dl-btn dl-btn--primario"
               type="button"
-              onClick={() => navigate(`/comandas/${c.id}/novo-pedido`)}
+              onClick={() => irPara(`/comandas/${c.id}/novo-pedido`)}
             >
               <IonIcon icon={addOutline} />
               Novo Pedido

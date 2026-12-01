@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { IonContent, IonPage } from '@ionic/react';
-import { useNavigate } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
 import { StatusMesaBadge } from '../components/Badges';
 import { useApp } from '../context/AppContext';
 import { hora, minutosDesde, moeda, nomeMesa, numeroComanda } from '../utils/format';
+import { useNavegacao } from '../hooks/useNavegacao';
 
 type Filtro = 'todas' | 'livres' | 'ocupadas';
 
 const Mesas: React.FC = () => {
-  const { dados, comandasDaMesa, itensDaComanda, totalMesa, mesaOcupada } = useApp();
-  const navigate = useNavigate();
+  const { dados, comandasDaMesa, itensDaComanda, totalMesa, sessao } = useApp();
+  const { irPara } = useNavegacao();
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [busca, setBusca] = useState('');
 
@@ -85,7 +85,24 @@ const Mesas: React.FC = () => {
             ))}
           </div>
 
-          {visiveis.length === 0 ? (
+          {dados.mesas.length === 0 ? (
+            <>
+              <p className="dl-empty">
+                {sessao?.perfil === 'admin'
+                  ? 'Nenhuma mesa cadastrada ainda.'
+                  : 'Nenhuma mesa cadastrada. Peça ao administrador para cadastrar as mesas.'}
+              </p>
+              {sessao?.perfil === 'admin' && (
+                <button
+                  className="dl-btn dl-btn--primario dl-btn--bloco"
+                  type="button"
+                  onClick={() => irPara('/mesas-cadastro')}
+                >
+                  Cadastrar mesas
+                </button>
+              )}
+            </>
+          ) : visiveis.length === 0 ? (
             <p className="dl-empty">Nenhuma mesa encontrada.</p>
           ) : (
             <div className="dl-mesas-grid">
@@ -98,7 +115,7 @@ const Mesas: React.FC = () => {
                     ocupada ? 'dl-mesa-card--ocupada' : '',
                     atrasada ? 'dl-mesa-card--alerta' : ''
                   ].join(' ')}
-                  onClick={() => navigate(`/mesas/${mesa.id}`)}
+                  onClick={() => irPara(`/mesas/${mesa.id}`)}
                 >
                   <div className="dl-mesa-card__top">
                     <span className="dl-mesa-card__numero">

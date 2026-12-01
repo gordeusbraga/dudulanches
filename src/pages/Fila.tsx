@@ -111,7 +111,7 @@ const Fila: React.FC<Props> = ({ setor }) => {
                     <button
                       type="button"
                       className="dl-fila-card__acao"
-                      onClick={() => avancarItem(item.id)}
+                      onClick={() => avancarItem(pedido.id, item.id)}
                     >
                       <IonIcon icon={acao.icone} />
                       {acao.texto}

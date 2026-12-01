@@ -6,6 +6,7 @@ import {
   IonPage,
   IonToggle,
   useIonAlert,
+  useIonLoading,
   useIonToast
 } from '@ionic/react';
 import {
@@ -14,40 +15,46 @@ import {
   checkmarkOutline,
   chevronDownOutline,
   closeOutline,
-  personOutline,
+  keyOutline,
+  lockClosedOutline,
+  mailOutline,
   trashOutline
 } from 'ionicons/icons';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import { PERFIS, PERMISSOES, useApp } from '../context/AppContext';
 import type { PerfilUsuario, Usuario } from '../types';
-import { novoId } from '../services/storage';
+import { enviarRedefinicaoDeSenha } from '../services/auth';
 import { dataCadastro, hojeLocal, iniciais } from '../utils/format';
+import { useNavegacao } from '../hooks/useNavegacao';
 
 const CORES = ['#6114BE', '#E8A317', '#1FA97A', '#D4574E', '#8B5CF6', '#2E7FD4'];
 
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const UsuarioEditar: React.FC = () => {
   const { usuarioId = '' } = useParams();
-  const navigate = useNavigate();
-  const { usuario, salvarUsuario, excluirUsuario, sessao } = useApp();
+  const { irPara } = useNavegacao();
+  const { usuario, cadastrarUsuario, salvarUsuario, excluirUsuario, sessao } = useApp();
   const [confirmar] = useIonAlert();
   const [mostrarToast] = useIonToast();
+  const [mostrarCarregando, esconderCarregando] = useIonLoading();
 
   const existente = usuario(usuarioId);
   const novo = usuarioId === 'novo';
 
   const [form, setForm] = useState<Usuario>(
     existente ?? {
-      id: novoId('u'),
+      id: '',
       nome: '',
-      usuario: '',
-      senha: '123456',
+      email: '',
       perfil: 'garcom',
       ativo: true,
       criadoEm: hojeLocal(),
       cor: CORES[Math.floor(Math.random() * CORES.length)]
     }
   );
+  const [senha, setSenha] = useState('');
 
   if (!existente && !novo) {
     return (
@@ -63,30 +70,57 @@ const UsuarioEditar: React.FC = () => {
   const mudar = <K extends keyof Usuario>(campo: K, valor: Usuario[K]) =>
     setForm((f) => ({ ...f, [campo]: valor }));
 
-  const salvar = () => {
-    if (!form.nome.trim() || !form.usuario.trim()) {
-      mostrarToast({
-        message: 'Preencha o nome e o usuário de acesso.',
-        duration: 2000,
-        position: 'top',
-        color: 'danger'
+  const erro = (message: string) =>
+    mostrarToast({ message, duration: 2200, position: 'top', color: 'danger' });
+
+  const salvar = async () => {
+    if (!form.nome.trim()) return erro('Preencha o nome.');
+
+    if (novo) {
+      if (!EMAIL_VALIDO.test(form.email.trim())) return erro('Informe um e-mail válido.');
+      if (senha.length < 6) return erro('A senha inicial precisa ter pelo menos 6 caracteres.');
+      await mostrarCarregando({ message: 'Criando o acesso...' });
+      const r = await cadastrarUsuario({
+        nome: form.nome,
+        email: form.email,
+        senha,
+        perfil: form.perfil,
+        cor: form.cor
       });
-      return;
+      await esconderCarregando();
+      if (!r.ok) return erro(r.erro);
+      mostrarToast({
+        message: `Acesso criado. ${form.nome.trim().split(' ')[0]} já pode entrar com o e-mail e a senha.`,
+        duration: 2600,
+        position: 'top',
+        color: 'success'
+      });
+    } else {
+      salvarUsuario({ ...form, nome: form.nome.trim() });
+      mostrarToast({
+        message: 'Usuário atualizado.',
+        duration: 1800,
+        position: 'top',
+        color: 'success'
+      });
     }
-    salvarUsuario({ ...form, nome: form.nome.trim(), usuario: form.usuario.trim() });
+    irPara('/usuarios');
+  };
+
+  const redefinirSenha = async () => {
+    const r = await enviarRedefinicaoDeSenha(form.email);
     mostrarToast({
-      message: novo ? 'Usuário cadastrado.' : 'Usuário atualizado.',
-      duration: 1800,
+      message: r.ok ? `Link para nova senha enviado para ${form.email}.` : r.erro,
+      duration: 2600,
       position: 'top',
-      color: 'success'
+      color: r.ok ? 'success' : 'danger'
     });
-    navigate('/usuarios', { replace: true });
   };
 
   const excluir = () =>
     confirmar({
       header: 'Excluir usuário',
-      message: `${form.nome || 'Este usuário'} será removido do sistema.`,
+      message: `${form.nome || 'Este usuário'} perde o acesso ao sistema. As comandas que atendeu continuam no histórico.`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {
@@ -94,7 +128,7 @@ const UsuarioEditar: React.FC = () => {
           role: 'destructive',
           handler: () => {
             excluirUsuario(form.id);
-            navigate('/usuarios', { replace: true });
+            irPara('/usuarios');
           }
         }
       ]
@@ -143,7 +177,7 @@ const UsuarioEditar: React.FC = () => {
             <p className="dl-centro__nome">{form.nome || 'Novo usuário'}</p>
             <p className="dl-centro__sub">
               {novo
-                ? 'Senha inicial: 123456'
+                ? 'O funcionário entra com este e-mail e senha'
                 : `Cadastrado em ${dataCadastro(form.criadoEm)}`}
             </p>
           </div>
@@ -163,20 +197,54 @@ const UsuarioEditar: React.FC = () => {
           </div>
 
           <div className="dl-field">
-            <label className="dl-field__label" htmlFor="acesso">
-              Usuário de acesso
+            <label className="dl-field__label" htmlFor="email">
+              E-mail de acesso
             </label>
             <div className="dl-input">
-              <IonIcon icon={personOutline} />
+              <IonIcon icon={mailOutline} />
               <input
-                id="acesso"
-                value={form.usuario}
+                id="email"
+                type="email"
+                inputMode="email"
+                value={form.email}
+                disabled={!novo}
                 autoCapitalize="none"
-                placeholder="carlos.silva"
-                onChange={(e) => mudar('usuario', e.target.value)}
+                autoCorrect="off"
+                placeholder="carlos@dudulanches.com"
+                onChange={(e) => mudar('email', e.target.value)}
               />
             </div>
           </div>
+
+          {novo ? (
+            <div className="dl-field">
+              <label className="dl-field__label" htmlFor="senha">
+                Senha inicial
+              </label>
+              <div className="dl-input">
+                <IonIcon icon={lockClosedOutline} />
+                <input
+                  id="senha"
+                  type="text"
+                  value={senha}
+                  autoComplete="new-password"
+                  autoCapitalize="none"
+                  placeholder="Mínimo de 6 caracteres"
+                  onChange={(e) => setSenha(e.target.value)}
+                />
+              </div>
+            </div>
+          ) : (
+            <button
+              className="dl-btn dl-btn--contorno dl-btn--bloco"
+              type="button"
+              style={{ marginBottom: 14 }}
+              onClick={redefinirSenha}
+            >
+              <IonIcon icon={keyOutline} />
+              Enviar link para nova senha
+            </button>
+          )}
 
           <div className="dl-field">
             <label className="dl-field__label" htmlFor="perfil">
@@ -186,6 +254,7 @@ const UsuarioEditar: React.FC = () => {
               <select
                 id="perfil"
                 value={form.perfil}
+                disabled={ehEuMesmo}
                 onChange={(e) => mudar('perfil', e.target.value as PerfilUsuario)}
               >
                 {Object.entries(PERFIS).map(([id, rotulo]) => (
@@ -220,6 +289,7 @@ const UsuarioEditar: React.FC = () => {
             </div>
             <IonToggle
               checked={form.ativo}
+              disabled={ehEuMesmo}
               onIonChange={(e) => mudar('ativo', e.detail.checked)}
             />
           </div>
@@ -230,7 +300,7 @@ const UsuarioEditar: React.FC = () => {
         <div className="dl-footer">
           <button className="dl-btn dl-btn--primario dl-btn--bloco" type="button" onClick={salvar}>
             <IonIcon icon={checkmarkOutline} />
-            Salvar Usuário
+            {novo ? 'Criar acesso' : 'Salvar Usuário'}
           </button>
           {!novo && !ehEuMesmo && (
             <button

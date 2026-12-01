@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { IonContent, IonIcon, IonPage, useIonAlert, useIonToast } from '@ionic/react';
-import { refreshOutline } from 'ionicons/icons';
+import { IonContent, IonIcon, IonPage } from '@ionic/react';
+import { statsChartOutline } from 'ionicons/icons';
 import BrandHeader from '../components/BrandHeader';
 import { useApp } from '../context/AppContext';
 import { mesmoDia, moeda } from '../utils/format';
@@ -8,9 +8,7 @@ import { mesmoDia, moeda } from '../utils/format';
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 const Relatorios: React.FC = () => {
-  const { dados, totalComanda, restaurarExemplo } = useApp();
-  const [confirmar] = useIonAlert();
-  const [mostrarToast] = useIonToast();
+  const { dados, totalComanda } = useApp();
 
   const encerradas = dados.comandas.filter((c) => c.status === 'encerrada');
 
@@ -62,41 +60,14 @@ const Relatorios: React.FC = () => {
 
   const maiorAtendente = Math.max(1, ...porAtendente.map(([, v]) => v));
 
-  const restaurar = () =>
-    confirmar({
-      header: 'Restaurar dados de exemplo',
-      message: 'Todas as alterações feitas no app voltam ao estado inicial.',
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Restaurar',
-          role: 'destructive',
-          handler: () => {
-            restaurarExemplo();
-            mostrarToast({
-              message: 'Dados de exemplo restaurados.',
-              duration: 1800,
-              position: 'top',
-              color: 'success'
-            });
-          }
-        }
-      ]
-    });
-
   return (
     <IonPage>
       <BrandHeader
         titulo="Relatórios"
         subtitulo={`${encerradas.length} comandas encerradas`}
         acao={
-          <button
-            className="dl-icon-btn"
-            type="button"
-            aria-label="Restaurar dados de exemplo"
-            onClick={restaurar}
-          >
-            <IonIcon icon={refreshOutline} />
+          <button className="dl-icon-btn" type="button" aria-label="Relatórios">
+            <IonIcon icon={statsChartOutline} />
           </button>
         }
       />

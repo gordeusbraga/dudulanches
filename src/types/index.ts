@@ -1,15 +1,16 @@
 /**
  * Modelos de dados do sistema de comandas.
- * Cada interface aqui vira uma coleção no Firestore na próxima etapa.
+ * Cada interface aqui é uma coleção no Firestore (usuarios, produtos, mesas, comandas, pedidos).
  */
 
 export type PerfilUsuario = 'garcom' | 'cozinha' | 'salao' | 'admin';
 
+/** Documento usuarios/{uid}: o id é o uid da conta no Firebase Authentication. */
 export interface Usuario {
   id: string;
   nome: string;
-  usuario: string;
-  senha: string;
+  /** E-mail de login (Firebase Authentication). */
+  email: string;
   perfil: PerfilUsuario;
   ativo: boolean;
   criadoEm: string;
@@ -73,7 +74,7 @@ export interface Mesa {
   lugares: number;
 }
 
-/** Estado completo da aplicação — o que hoje mora no localStorage. */
+/** Dados que o app mantém sincronizados com o Firestore. */
 export interface AppData {
   usuarios: Usuario[];
   produtos: Produto[];

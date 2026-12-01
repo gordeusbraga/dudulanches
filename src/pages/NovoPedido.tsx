@@ -7,15 +7,16 @@ import {
   removeOutline,
   searchOutline
 } from 'ionicons/icons';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import { useApp } from '../context/AppContext';
 import { CATEGORIAS } from '../data/seed';
 import { moeda, nomeMesa, numeroComanda } from '../utils/format';
+import { useNavegacao } from '../hooks/useNavegacao';
 
 const NovoPedido: React.FC = () => {
   const { comandaId = '' } = useParams();
-  const navigate = useNavigate();
+  const { irPara } = useNavegacao();
   const { dados, comanda, mesa, registrarPedido } = useApp();
   const [mostrarToast] = useIonToast();
 
@@ -24,6 +25,7 @@ const NovoPedido: React.FC = () => {
   const [buscaVisivel, setBuscaVisivel] = useState(false);
   const [quantidades, setQuantidades] = useState<Record<string, number>>({});
   const [observacao, setObservacao] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
   const c = comanda(comandaId);
   const m = c ? mesa(c.mesaId) : undefined;
@@ -56,12 +58,15 @@ const NovoPedido: React.FC = () => {
     );
   }
 
-  const registrar = () => {
-    const pedido = registrarPedido(
+  const registrar = async () => {
+    if (enviando) return;
+    setEnviando(true);
+    const pedido = await registrarPedido(
       c.id,
       selecionados.map(([produtoId, quantidade]) => ({ produtoId, quantidade })),
       observacao.trim()
     );
+    setEnviando(false);
     if (!pedido) return;
     mostrarToast({
       message: `Pedido ${numeroComanda(pedido.numero)} enviado para a fila.`,
@@ -69,7 +74,7 @@ const NovoPedido: React.FC = () => {
       position: 'top',
       color: 'success'
     });
-    navigate(`/comandas/${c.id}`, { replace: true });
+    irPara(`/comandas/${c.id}`);
   };
 
   return (
@@ -77,6 +82,7 @@ const NovoPedido: React.FC = () => {
       <PageHeader
         titulo="Novo Pedido"
         subtitulo={`${m ? nomeMesa(m.numero) : 'Mesa'} · Comanda ${numeroComanda(c.numero)}`}
+        voltarPara={`/comandas/${c.id}`}
         acoes={
           <button
             className="dl-icon-btn dl-icon-btn--light"
@@ -192,11 +198,11 @@ const NovoPedido: React.FC = () => {
           <button
             className="dl-btn dl-btn--acento dl-btn--bloco"
             type="button"
-            disabled={qtdTotal === 0}
+            disabled={qtdTotal === 0 || enviando}
             onClick={registrar}
           >
             <IonIcon icon={checkmarkOutline} />
-            Registrar Pedido
+            {enviando ? 'Enviando...' : 'Registrar Pedido'}
           </button>
         </div>
       </IonFooter>

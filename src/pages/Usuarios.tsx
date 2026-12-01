@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { IonContent, IonIcon, IonPage } from '@ionic/react';
 import { addOutline, chevronForwardOutline, peopleOutline } from 'ionicons/icons';
-import { useNavigate } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
 import { PERFIS, useApp } from '../context/AppContext';
 import type { PerfilUsuario } from '../types';
 import { iniciais } from '../utils/format';
+import { useNavegacao } from '../hooks/useNavegacao';
 
 type Filtro = 'todos' | PerfilUsuario;
 
@@ -26,7 +26,7 @@ const CHIPS: { id: Filtro; rotulo: string }[] = [
 
 const Usuarios: React.FC = () => {
   const { dados } = useApp();
-  const navigate = useNavigate();
+  const { irPara } = useNavegacao();
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [busca, setBusca] = useState('');
 
@@ -38,7 +38,7 @@ const Usuarios: React.FC = () => {
         (u) =>
           !termo ||
           u.nome.toLowerCase().includes(termo) ||
-          u.usuario.toLowerCase().includes(termo)
+          u.email.toLowerCase().includes(termo)
       );
   }, [dados.usuarios, filtro, busca]);
 
@@ -81,7 +81,7 @@ const Usuarios: React.FC = () => {
                 key={u.id}
                 type="button"
                 className="dl-row"
-                onClick={() => navigate(`/usuarios/${u.id}`)}
+                onClick={() => irPara(`/usuarios/${u.id}`)}
               >
                 <div className="dl-avatar dl-avatar--sm" style={{ background: u.cor }}>
                   {iniciais(u.nome)}
@@ -105,7 +105,7 @@ const Usuarios: React.FC = () => {
           className="dl-fab"
           type="button"
           aria-label="Novo usuário"
-          onClick={() => navigate('/usuarios/novo')}
+          onClick={() => irPara('/usuarios/novo')}
         >
           <IonIcon icon={addOutline} />
         </button>

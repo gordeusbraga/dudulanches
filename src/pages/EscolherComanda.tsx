@@ -1,15 +1,15 @@
 import React from 'react';
 import { IonContent, IonIcon, IonPage } from '@ionic/react';
 import { chevronForwardOutline, readerOutline } from 'ionicons/icons';
-import { useNavigate } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
 import { useApp } from '../context/AppContext';
 import { hora, moeda, nomeMesa, numeroComanda } from '../utils/format';
+import { useNavegacao } from '../hooks/useNavegacao';
 
 /** Entrada do menu "Novo Pedido": escolhe em qual comanda aberta lançar. */
 const EscolherComanda: React.FC = () => {
   const { dados, mesa, itensDaComanda, totalComanda } = useApp();
-  const navigate = useNavigate();
+  const { irPara } = useNavegacao();
 
   const abertas = dados.comandas
     .filter((c) => c.status === 'aberta')
@@ -32,7 +32,7 @@ const EscolherComanda: React.FC = () => {
               <button
                 className="dl-btn dl-btn--primario dl-btn--bloco"
                 type="button"
-                onClick={() => navigate('/mesas')}
+                onClick={() => irPara('/mesas')}
               >
                 Ir para as mesas
               </button>
@@ -46,7 +46,7 @@ const EscolherComanda: React.FC = () => {
                   key={c.id}
                   type="button"
                   className="dl-row"
-                  onClick={() => navigate(`/comandas/${c.id}/novo-pedido`)}
+                  onClick={() => irPara(`/comandas/${c.id}/novo-pedido`)}
                 >
                   <span className="dl-row__icone">
                     <IonIcon icon={readerOutline} />

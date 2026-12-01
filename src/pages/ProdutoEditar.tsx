@@ -5,6 +5,7 @@ import {
   IonIcon,
   IonPage,
   IonToggle,
+  useIonActionSheet,
   useIonAlert,
   useIonToast
 } from '@ionic/react';
@@ -12,31 +13,60 @@ import {
   cameraOutline,
   checkmarkOutline,
   chevronDownOutline,
+  closeOutline,
+  imagesOutline,
   trashOutline
 } from 'ionicons/icons';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import CameraModal from '../components/CameraModal';
 import PageHeader from '../components/PageHeader';
 import { useApp } from '../context/AppContext';
 import { CATEGORIAS } from '../data/seed';
 import type { Produto, Setor } from '../types';
-import { novoId } from '../services/storage';
+import { novoId } from '../services/db';
+import { useNavegacao } from '../hooks/useNavegacao';
+import { reduzirParaJpeg } from '../utils/imagem';
 
-const LIMITE_FOTO = 2 * 1024 * 1024;
+const LIMITE_FOTO = 10 * 1024 * 1024;
+/** Lado maior da foto salva. A foto vai dentro do documento do produto (limite de 1 MB). */
+const LADO_FOTO = 480;
+
+/** Reduz e converte para JPEG: uma foto de celular de 4 MB vira ~40 KB. */
+const comprimirFoto = (arquivo: File) =>
+  new Promise<string>((resolve, reject) => {
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      try {
+        resolve(reduzirParaJpeg(img, img.width, img.height, LADO_FOTO));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('imagem'));
+    };
+    img.src = url;
+  });
 
 const ProdutoEditar: React.FC = () => {
   const { produtoId = '' } = useParams();
-  const navigate = useNavigate();
+  const { irPara } = useNavegacao();
   const { produto, salvarProduto, excluirProduto } = useApp();
   const [confirmar] = useIonAlert();
   const [mostrarToast] = useIonToast();
+  const [abrirOpcoesFoto] = useIonActionSheet();
   const inputFoto = useRef<HTMLInputElement>(null);
+  const [cameraAberta, setCameraAberta] = useState(false);
 
   const existente = produto(produtoId);
   const novo = produtoId === 'novo';
 
   const [form, setForm] = useState<Produto>(
     existente ?? {
-      id: novoId('p'),
+      id: novoId('produtos'),
       nome: '',
       preco: 0,
       categoria: CATEGORIAS[0],
@@ -68,17 +98,37 @@ const ProdutoEditar: React.FC = () => {
     if (!arquivo) return;
     if (arquivo.size > LIMITE_FOTO) {
       mostrarToast({
-        message: 'A imagem precisa ter até 2 MB.',
+        message: 'A imagem precisa ter até 10 MB.',
         duration: 2000,
         position: 'top',
         color: 'danger'
       });
       return;
     }
-    const leitor = new FileReader();
-    leitor.onload = () => mudar('foto', String(leitor.result));
-    leitor.readAsDataURL(arquivo);
+    comprimirFoto(arquivo)
+      .then((foto) => mudar('foto', foto))
+      .catch(() =>
+        mostrarToast({
+          message: 'Não foi possível ler esta imagem.',
+          duration: 2000,
+          position: 'top',
+          color: 'danger'
+        })
+      );
   };
+
+  const opcoesFoto = () =>
+    abrirOpcoesFoto({
+      header: 'Foto do produto',
+      buttons: [
+        { text: 'Tirar foto', icon: cameraOutline, handler: () => setCameraAberta(true) },
+        { text: 'Escolher da galeria', icon: imagesOutline, handler: () => inputFoto.current?.click() },
+        ...(form.foto
+          ? [{ text: 'Remover foto', icon: trashOutline, role: 'destructive', handler: () => mudar('foto', null) }]
+          : []),
+        { text: 'Cancelar', icon: closeOutline, role: 'cancel' }
+      ]
+    });
 
   const salvar = () => {
     const preco = Number(precoTexto.replace(/\./g, '').replace(',', '.'));
@@ -98,7 +148,7 @@ const ProdutoEditar: React.FC = () => {
       position: 'top',
       color: 'success'
     });
-    navigate('/produtos', { replace: true });
+    irPara('/produtos');
   };
 
   const excluir = () =>
@@ -112,7 +162,7 @@ const ProdutoEditar: React.FC = () => {
           role: 'destructive',
           handler: () => {
             excluirProduto(form.id);
-            navigate('/produtos', { replace: true });
+            irPara('/produtos');
           }
         }
       ]
@@ -145,24 +195,38 @@ const ProdutoEditar: React.FC = () => {
             </div>
             <div className="dl-upload__main">
               <p className="dl-upload__titulo">Foto do produto</p>
-              <p className="dl-upload__sub">PNG ou JPG · até 2 MB</p>
+              <p className="dl-upload__sub">Câmera ou galeria · PNG ou JPG</p>
             </div>
-            <button
-              className="dl-upload__btn"
-              type="button"
-              onClick={() => inputFoto.current?.click()}
-            >
+            <button className="dl-upload__btn" type="button" onClick={opcoesFoto}>
               <IonIcon icon={cameraOutline} />
-              Enviar
+              {form.foto ? 'Trocar' : 'Adicionar'}
             </button>
             <input
               ref={inputFoto}
               type="file"
               accept="image/png,image/jpeg"
               hidden
-              onChange={(e) => escolherFoto(e.target.files?.[0])}
+              onChange={(e) => {
+                escolherFoto(e.target.files?.[0]);
+                e.target.value = '';
+              }}
             />
           </div>
+
+          <CameraModal
+            aberto={cameraAberta}
+            titulo="Foto do produto"
+            ladoMaximo={LADO_FOTO}
+            onFechar={() => setCameraAberta(false)}
+            onFoto={(foto) => {
+              mudar('foto', foto);
+              setCameraAberta(false);
+            }}
+            onGaleria={() => {
+              setCameraAberta(false);
+              inputFoto.current?.click();
+            }}
+          />
 
           <div className="dl-field" style={{ marginTop: 16 }}>
             <label className="dl-field__label" htmlFor="nome-produto">
